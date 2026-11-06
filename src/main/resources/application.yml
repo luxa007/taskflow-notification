@@ -1,0 +1,35 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5434/notification}
+    username: ${DATABASE_USERNAME:notification}
+    password: ${DATABASE_PASSWORD:notification}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway builds the schema; Hibernate only checks that the entities match it at startup.
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+taskflow:
+  jwt:
+    # Must be the same value Core signs with. No default on purpose: the service refuses to start without it.
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
